@@ -1,9 +1,10 @@
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import fs from 'node:fs'
 import path from 'node:path'
 
-import siteConfiguration from './.figma/make/site.json'
+const siteConfiguration = loadFigmaSiteConfiguration()
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -67,6 +68,14 @@ type FigmaSiteConfiguration = {
   accessibility?: {
     addBypassLinks?: boolean
   }
+}
+
+function loadFigmaSiteConfiguration(): FigmaSiteConfiguration {
+  const configurationPath = path.resolve(__dirname, '.figma/make/site.json')
+
+  if (!fs.existsSync(configurationPath)) return {}
+
+  return JSON.parse(fs.readFileSync(configurationPath, 'utf8')) as FigmaSiteConfiguration
 }
 
 /** Applies /.figma/make/site.json to the generated document shell. */
